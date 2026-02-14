@@ -3,7 +3,7 @@ import { NEWS_SUMMARY_EMAIL_PROMPT, PERSONALIZED_WELCOME_EMAIL_PROMPT } from "@/
 import { sendNewsSummaryEmail, sendWelcomeEmail } from "@/lib/nodemailer";
 import { getAllUsersForNewsEmail } from "@/lib/actions/user.actions";
 import { getWatchlistSymbolsByEmail } from "@/lib/actions/watchlist.actions";
-import { getNews } from "@/lib/actions/finnhub.actions";
+import { getNews } from "@/lib/actions/market-data.actions";
 import { getFormattedTodayDate } from "@/lib/utils";
 
 export const sendSignUpEmail = inngest.createFunction(
@@ -99,7 +99,7 @@ export const sendWeeklyNewsSummary = inngest.createFunction(
     async ({ step }) => {
         // Step 1: Fetch General Market News
         const articles = await step.run('fetch-general-news', async () => {
-            const { getNews } = await import("@/lib/actions/finnhub.actions");
+            const { getNews } = await import("@/lib/actions/market-data.actions");
             const news = await getNews();
             // Ideally getNews would accept range, but getting latest 10 is good for summary
             return (news || []).slice(0, 10);
@@ -276,6 +276,16 @@ export const checkStockAlerts = inngest.createFunction(
     { id: 'check-stock-alerts' },
     { cron: '*/5 * * * *' }, // Run every 5 minutes
     async ({ step }) => {
+        // Check if Taiwan market is open before processing alerts
+        const isMarketOpen = await step.run('check-market-hours', async () => {
+            const { isTaiwanMarketOpen } = await import("@/lib/utils");
+            return isTaiwanMarketOpen();
+        });
+
+        if (!isMarketOpen) {
+            return { message: 'Taiwan market closed. Skipping price alerts check.' };
+        }
+
         // Step 1: Fetch active alerts
         const activeAlerts = await step.run('fetch-active-alerts', async () => {
             // Dynamic import to avoid circular dep issues if any, or just standard import
@@ -301,7 +311,7 @@ export const checkStockAlerts = inngest.createFunction(
 
         // Step 3: Fetch prices
         const prices = await step.run('fetch-prices', async () => {
-            const { getQuote } = await import("@/lib/actions/finnhub.actions");
+            const { getQuote } = await import("@/lib/actions/market-data.actions");
             const priceMap: Record<string, number> = {};
 
             // Process in chunks to be safe

@@ -56,35 +56,35 @@ export const MARKET_OVERVIEW_WIDGET_CONFIG = {
     symbolActiveColor: 'rgba(15, 237, 190, 0.05)', // highlight color for active symbol
     tabs: [
         {
-            title: 'Financial',
-            symbols: [
-                { s: 'NYSE:JPM', d: 'JPMorgan Chase' },
-                { s: 'NYSE:WFC', d: 'Wells Fargo Co New' },
-                { s: 'NYSE:BAC', d: 'Bank Amer Corp' },
-                { s: 'NYSE:HSBC', d: 'Hsbc Hldgs Plc' },
-                { s: 'NYSE:C', d: 'Citigroup Inc' },
-                { s: 'NYSE:MA', d: 'Mastercard Incorporated' },
-            ],
-        },
-        {
             title: 'Technology',
             symbols: [
-                { s: 'NASDAQ:AAPL', d: 'Apple' },
-                { s: 'NASDAQ:GOOGL', d: 'Alphabet' },
-                { s: 'NASDAQ:MSFT', d: 'Microsoft' },
-                { s: 'NASDAQ:META', d: 'Meta Platforms' },
-                { s: 'NYSE:ORCL', d: 'Oracle Corp' },
-                { s: 'NASDAQ:INTC', d: 'Intel Corp' },
+                { s: 'TWSE:2330', d: 'TSMC' },
+                { s: 'TWSE:2454', d: 'MediaTek' },
+                { s: 'TWSE:2357', d: 'Asustek' },
+                { s: 'TWSE:2382', d: 'Quanta' },
+                { s: 'TWSE:3008', d: 'Largan' },
+                { s: 'TWSE:2303', d: 'UMC' },
             ],
         },
         {
-            title: 'Services',
+            title: 'Financial',
             symbols: [
-                { s: 'NASDAQ:AMZN', d: 'Amazon' },
-                { s: 'NYSE:BABA', d: 'Alibaba Group Hldg Ltd' },
-                { s: 'NYSE:T', d: 'At&t Inc' },
-                { s: 'NYSE:WMT', d: 'Walmart' },
-                { s: 'NYSE:V', d: 'Visa' },
+                { s: 'TWSE:2881', d: 'Fubon Financial' },
+                { s: 'TWSE:2882', d: 'Cathay Financial' },
+                { s: 'TWSE:2886', d: 'Mega Financial' },
+                { s: 'TWSE:2891', d: 'CTBC Financial' },
+                { s: 'TWSE:2880', d: 'Hua Nan Financial' },
+                { s: 'TWSE:2884', d: 'E.Sun Financial' },
+            ],
+        },
+        {
+            title: 'Manufacturing',
+            symbols: [
+                { s: 'TWSE:2317', d: 'Hon Hai' },
+                { s: 'TWSE:2308', d: 'Delta Electronics' },
+                { s: 'TWSE:2327', d: 'Yageo' },
+                { s: 'TWSE:2301', d: 'Lite-On' },
+                { s: 'TWSE:2324', d: 'Compal' },
             ],
         },
     ],
@@ -97,7 +97,7 @@ export const MARKET_OVERVIEW_WIDGET_CONFIG = {
 };
 
 export const HEATMAP_WIDGET_CONFIG = {
-    dataSource: 'SPX500',
+    dataSource: 'TWSE',
     blockSize: 'market_cap_basic',
     blockColor: 'change',
     grouping: 'sector',
@@ -137,35 +137,35 @@ export const MARKET_DATA_WIDGET_CONFIG = {
     backgroundColor: '#0F0F0F',
     symbolsGroups: [
         {
-            name: 'Financial',
-            symbols: [
-                { name: 'NYSE:JPM', displayName: 'JPMorgan Chase' },
-                { name: 'NYSE:WFC', displayName: 'Wells Fargo Co New' },
-                { name: 'NYSE:BAC', displayName: 'Bank Amer Corp' },
-                { name: 'NYSE:HSBC', displayName: 'Hsbc Hldgs Plc' },
-                { name: 'NYSE:C', displayName: 'Citigroup Inc' },
-                { name: 'NYSE:MA', displayName: 'Mastercard Incorporated' },
-            ],
-        },
-        {
             name: 'Technology',
             symbols: [
-                { name: 'NASDAQ:AAPL', displayName: 'Apple' },
-                { name: 'NASDAQ:GOOGL', displayName: 'Alphabet' },
-                { name: 'NASDAQ:MSFT', displayName: 'Microsoft' },
-                { name: 'NASDAQ:FB', displayName: 'Meta Platforms' },
-                { name: 'NYSE:ORCL', displayName: 'Oracle Corp' },
-                { name: 'NASDAQ:INTC', displayName: 'Intel Corp' },
+                { name: 'TWSE:2330', displayName: 'TSMC' },
+                { name: 'TWSE:2454', displayName: 'MediaTek' },
+                { name: 'TWSE:2357', displayName: 'Asustek' },
+                { name: 'TWSE:2382', displayName: 'Quanta' },
+                { name: 'TWSE:3008', displayName: 'Largan' },
+                { name: 'TWSE:2303', displayName: 'UMC' },
             ],
         },
         {
-            name: 'Services',
+            name: 'Financial',
             symbols: [
-                { name: 'NASDAQ:AMZN', displayName: 'Amazon' },
-                { name: 'NYSE:BABA', displayName: 'Alibaba Group Hldg Ltd' },
-                { name: 'NYSE:T', displayName: 'At&t Inc' },
-                { name: 'NYSE:WMT', displayName: 'Walmart' },
-                { name: 'NYSE:V', displayName: 'Visa' },
+                { name: 'TWSE:2881', displayName: 'Fubon Financial' },
+                { name: 'TWSE:2882', displayName: 'Cathay Financial' },
+                { name: 'TWSE:2886', displayName: 'Mega Financial' },
+                { name: 'TWSE:2891', displayName: 'CTBC Financial' },
+                { name: 'TWSE:2880', displayName: 'Hua Nan Financial' },
+                { name: 'TWSE:2884', displayName: 'E.Sun Financial' },
+            ],
+        },
+        {
+            name: 'Manufacturing',
+            symbols: [
+                { name: 'TWSE:2317', displayName: 'Hon Hai' },
+                { name: 'TWSE:2308', displayName: 'Delta Electronics' },
+                { name: 'TWSE:2327', displayName: 'Yageo' },
+                { name: 'TWSE:2301', displayName: 'Lite-On' },
+                { name: 'TWSE:2324', displayName: 'Compal' },
             ],
         },
     ],
@@ -263,67 +263,64 @@ export const COMPANY_FINANCIALS_WIDGET_CONFIG = (symbol: string) => ({
     largeChartUrl: '',
 });
 
-export const POPULAR_STOCK_SYMBOLS = [
-    // Tech Giants (the big technology companies)
-    'AAPL',
-    'MSFT',
-    'GOOGL',
-    'AMZN',
-    'TSLA',
-    'META',
-    'NVDA',
-    'NFLX',
-    'ORCL',
-    'CRM',
+// Taiwan Stock Exchange popular symbols (4-digit codes)
+export const POPULAR_TAIWAN_STOCK_SYMBOLS = [
+    // Technology & Semiconductors
+    '2330', // TSMC (Taiwan Semiconductor)
+    '2454', // MediaTek
+    '2303', // United Microelectronics (UMC)
+    '3008', // Largan Precision
+    '2408', // Nanya Technology
+    '2377', // Micro-Star International (MSI)
+    '2357', // Asustek Computer
+    '3034', // Novatek Microelectronics
+    '2379', // Realtek Semiconductor
+    '2382', // Quanta Computer
 
-    // Growing Tech Companies
-    'ADBE',
-    'INTC',
-    'AMD',
-    'PYPL',
-    'UBER',
-    'ZOOM',
-    'SPOT',
-    'SQ',
-    'SHOP',
-    'ROKU',
+    // Financial Services
+    '2881', // Fubon Financial
+    '2882', // Cathay Financial
+    '2886', // Mega Financial
+    '2891', // CTBC Financial
+    '2880', // Hua Nan Financial
+    '2884', // E.Sun Financial
+    '2885', // Yuanta Financial
+    '2887', // Taishin Financial
 
-    // Newer Tech Companies
-    'SNOW',
-    'PLTR',
-    'COIN',
-    'RBLX',
-    'DDOG',
-    'CRWD',
-    'NET',
-    'OKTA',
-    'TWLO',
-    'ZM',
+    // Manufacturing & Electronics
+    '2317', // Hon Hai Precision (Foxconn)
+    '2308', // Delta Electronics
+    '2327', // Yageo Corporation
+    '2301', // Lite-On Technology
+    '2324', // Compal Electronics
+    '2354', // Foxconn Technology
+    '2395', // Advantech
 
-    // Consumer & Delivery Apps
-    'DOCU',
-    'PTON',
-    'PINS',
-    'SNAP',
-    'LYFT',
-    'DASH',
-    'ABNB',
-    'RIVN',
-    'LCID',
-    'NIO',
+    // Telecommunications
+    '2412', // Chunghwa Telecom
+    '3045', // Taiwan Mobile
+    '4904', // Far EasTone
 
-    // International Companies
-    'XPEV',
-    'LI',
-    'BABA',
-    'JD',
-    'PDD',
-    'TME',
-    'BILI',
-    'DIDI',
-    'GRAB',
-    'SE',
+    // Traditional Industries
+    '2002', // China Steel
+    '1301', // Formosa Plastics
+    '1303', // Nan Ya Plastics
+    '2207', // Hotai Motor
+
+    // Retail & Consumer
+    '2912', // President Chain Store
+    '2915', // Mercuries Life Insurance
+
+    // Shipping & Logistics
+    '2603', // Evergreen Marine
+    '2609', // Yang Ming Marine
+
+    // Energy
+    '1101', // Taiwan Cement
 ];
+
+// Keep old export for backwards compatibility during migration
+export const POPULAR_STOCK_SYMBOLS = POPULAR_TAIWAN_STOCK_SYMBOLS;
 
 export const NO_MARKET_NEWS =
     '<p class="mobile-text" style="margin:0 0 20px 0;font-size:16px;line-height:1.6;color:#4b5563;">No market news available today. Please check back tomorrow.</p>';

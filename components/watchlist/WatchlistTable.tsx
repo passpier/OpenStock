@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUp, ArrowDown, Bell } from "lucide-react";
 import CreateAlertModal from "./CreateAlertModal";
 import WatchlistButton from "@/components/WatchlistButton";
-import { formatCurrency, formatNumber } from "@/lib/utils";
+import { formatCurrency, formatNumber, isTaiwanMarketOpen } from "@/lib/utils";
 import { removeFromWatchlist } from "@/lib/actions/watchlist.actions";
 
 interface WatchlistTableProps {
@@ -17,6 +17,8 @@ interface WatchlistTableProps {
 
 export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTableProps) {
     const [stocks, setStocks] = useState(data);
+    const [isMarketOpen, setIsMarketOpen] = useState(isTaiwanMarketOpen());
+    const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
 
     useEffect(() => {
         // Initial set if prop changes
@@ -26,14 +28,14 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
     useEffect(() => {
         if (!stocks || stocks.length === 0) return;
 
-        // Poll for price updates every 15 seconds
-        const interval = setInterval(async () => {
+        // Function to update watchlist data
+        const updateWatchlistData = async () => {
             try {
                 const symbols = stocks.map(s => s.symbol);
                 if (symbols.length === 0) return;
 
                 // Dynamic import to avoid server-action issues if directly imported in client component sometimes
-                const { getWatchlistData } = await import('@/lib/actions/finnhub.actions');
+                const { getWatchlistData } = await import('@/lib/actions/market-data.actions');
                 const updatedData = await getWatchlistData(symbols);
 
                 if (updatedData && updatedData.length > 0) {
@@ -52,11 +54,32 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
                             return existing;
                         });
                     });
+                    setLastUpdate(new Date());
                 }
             } catch (err) {
                 console.error("Failed to poll watchlist prices", err);
             }
-        }, 5000);
+        };
+
+        // Check market status and update it periodically
+        const checkMarketStatus = () => {
+            const marketOpen = isTaiwanMarketOpen();
+            setIsMarketOpen(marketOpen);
+            return marketOpen;
+        };
+
+        // Initial market status check
+        checkMarketStatus();
+
+        // Poll for price updates every 30 seconds ONLY during market hours
+        const interval = setInterval(async () => {
+            const marketOpen = checkMarketStatus();
+
+            // Only fetch data if market is open
+            if (marketOpen) {
+                await updateWatchlistData();
+            }
+        }, 30000);
 
         return () => clearInterval(interval);
     }, [stocks]); // Re-create interval if list size changes
@@ -71,7 +94,32 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
     }
 
     return (
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40 backdrop-blur-md shadow-xl">
+        <div className="space-y-4">
+            {/* Market Status Indicator */}
+            <div className="flex items-center justify-between px-4 py-3 bg-gray-900/50 rounded-lg border border-white/10">
+                <div className="flex items-center gap-3">
+                    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${isMarketOpen ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}>
+                        <div className={`w-2 h-2 rounded-full ${isMarketOpen ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`} />
+                        <span className="text-sm font-medium">
+                            {isMarketOpen ? 'Market Open' : 'Market Closed'}
+                        </span>
+                    </div>
+                    <span className="text-xs text-gray-500">
+                        Taiwan Stock Exchange (09:00-13:30 UTC+8)
+                    </span>
+                </div>
+                <div className="text-xs text-gray-500">
+                    Last updated: {lastUpdate.toLocaleTimeString('en-US', {
+                        timeZone: 'Asia/Taipei',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    })} TW
+                </div>
+            </div>
+
+            {/* Watchlist Table */}
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40 backdrop-blur-md shadow-xl">
             <table className="w-full text-left text-sm border-collapse">
                 <thead className="bg-white/5 text-gray-400 font-medium border-b border-white/10">
                     <tr>
@@ -115,7 +163,7 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
                                     </span>
                                 </td>
                                 <td className="px-6 py-4 text-white font-medium text-base tracking-tight">
-                                    {formatCurrency(stock.price)}
+                                    {formatCurrency(stock.price, stock.currency || 'TWD')}
                                 </td>
                                 <td className={`px-6 py-4 font-medium`}>
                                     <div className={`flex items-center w-fit px-2 py-1 rounded-md ${isPositive ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"}`}>
@@ -124,7 +172,7 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 text-gray-400 font-medium">
-                                    {formatNumber(stock.marketCap)}
+                                    {formatNumber(stock.marketCap, true)}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <div className="flex items-center justify-end space-x-3 opacity-80 group-hover:opacity-100 transition-opacity">
@@ -163,6 +211,7 @@ export default function WatchlistTable({ data, userId, onRefresh }: WatchlistTab
                     })}
                 </tbody>
             </table>
+            </div>
         </div>
     );
 }

@@ -108,28 +108,36 @@ export const getChangeColorClass = (changePercent?: number) => {
     return changePercent > 0 ? 'text-green-500' : 'text-red-500';
 };
 
-export const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
+export const formatPrice = (price: number, currency: string = 'TWD') => {
+    const locale = currency === 'TWD' ? 'zh-TW' : 'en-US';
+
+    return new Intl.NumberFormat(locale, {
         style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 2,
+        currency: currency,
+        minimumFractionDigits: currency === 'TWD' ? 0 : 2,  // TWD has no cents
+        maximumFractionDigits: currency === 'TWD' ? 0 : 2,
     }).format(price);
 };
 
 // Alias for consistency
 export const formatCurrency = formatPrice;
 
-export function formatNumber(num: number): string {
-    // If number is small (likely already in millions from Finnhub), multiply by 1M to get actual value
-    // Typical mega-cap is > 100B. 100B in millions is 100,000.
-    // If we assume typical market cap input IS millions:
-    const value = num * 1000000;
+export function formatNumber(num: number, isTWD: boolean = true): string {
+    if (isTWD) {
+        // Taiwan market caps are in actual TWD value (not millions)
+        if (num >= 1e12) return `NT$${(num / 1e12).toFixed(2)}T`;
+        if (num >= 1e9) return `NT$${(num / 1e9).toFixed(2)}B`;
+        if (num >= 1e6) return `NT$${(num / 1e6).toFixed(2)}M`;
+        return `NT$${num}`;
+    }
 
-    if (value >= 1e12) return (value / 1e12).toFixed(2) + 'T';
-    if (value >= 1e9) return (value / 1e9).toFixed(2) + 'B';
-    if (value >= 1e6) return (value / 1e6).toFixed(2) + 'M';
-    if (value >= 1e3) return (value / 1e3).toFixed(2) + 'K';
-    return value.toString();
+    // Legacy USD format (multiply by 1M for Finnhub compatibility)
+    const value = num * 1000000;
+    if (value >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
+    if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+    if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
+    if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
+    return `$${value}`;
 }
 
 export const formatDateToday = new Date().toLocaleDateString('en-US', {
@@ -153,3 +161,43 @@ export const getFormattedTodayDate = () => new Date().toLocaleDateString('en-US'
     day: 'numeric',
     timeZone: 'UTC',
 });
+
+/**
+ * Check if a symbol is a valid Taiwan stock symbol
+ * Taiwan stocks use 4-digit codes (e.g., "2330" for TSMC)
+ */
+export function isValidTaiwanSymbol(symbol: string): boolean {
+    return /^\d{4}$/.test(symbol.trim());
+}
+
+/**
+ * Format a Taiwan stock symbol for TradingView widgets
+ * Example: "2330" -> "TWSE:2330"
+ */
+export function formatSymbolForTradingView(symbol: string): string {
+    if (isValidTaiwanSymbol(symbol)) {
+        return `TWSE:${symbol}`;
+    }
+    return symbol;
+}
+
+/**
+ * Check if Taiwan stock market is currently open
+ * Market hours: 09:00-13:30 Taiwan Time (UTC+8)
+ * Closed on weekends
+ */
+export function isTaiwanMarketOpen(date: Date = new Date()): boolean {
+    const taiwanTime = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+    const hour = taiwanTime.getHours();
+    const minute = taiwanTime.getMinutes();
+    const day = taiwanTime.getDay();
+
+    // Weekend
+    if (day === 0 || day === 6) return false;
+
+    // Market hours: 09:00-13:30 Taiwan Time
+    if (hour < 9 || hour > 13) return false;
+    if (hour === 13 && minute > 30) return false;
+
+    return true;
+}
